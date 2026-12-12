@@ -1,0 +1,308 @@
+{
+ "_description": "상황 라벨과 전략. 위에서부터 평가하고 처음 맞는 전략 하나를 적용한다. 어디에도 맞지 않으면 미분류로 기록한다.",
+ "strategies": [
+  {
+   "label": "TARGET_REACHED",
+   "description": "입찰 기준 순위 도달",
+   "conditions": {
+    "rank_gap": 0
+   },
+   "action": "keep",
+   "increment_type": "none",
+   "note": "기준 순위(목표-offset) 도달 → 변경 불필요",
+   "group": "유지"
+  },
+  {
+   "label": "MISSING_PERSISTENT",
+   "description": "미노출 지속 (3회+ 상향했는데 여전히 미노출)",
+   "conditions": {
+    "current_rank": null,
+    "same_direction_gte": 3
+   },
+   "action": "adjust",
+   "increment_type": "missing",
+   "note": "미노출 지속 → 미노출 고정 금액으로 빠르게 투입",
+   "group": "순위 공격"
+  },
+  {
+   "label": "MISSING_FIRST",
+   "description": "미노출 (첫 진입 시도)",
+   "conditions": {
+    "current_rank": null,
+    "same_direction_lte": 1
+   },
+   "action": "adjust",
+   "increment_type": "missing",
+   "note": "검색 결과에 없음 → 강한 상향",
+   "group": "순위 공격"
+  },
+  {
+   "label": "MISSING_DEFAULT",
+   "description": "미노출 (기본)",
+   "conditions": {
+    "current_rank": null
+   },
+   "action": "adjust",
+   "increment_type": "missing",
+   "note": "미노출 → 기본 미노출 금액",
+   "group": "순위 공격"
+  },
+  {
+   "label": "NEAR_CEILING",
+   "description": "상한 90% 이상 + 상향 필요",
+   "conditions": {
+    "bid_ratio_gte": 0.9,
+    "need_direction": "up"
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "상한 근접 → 어떤 상황이든 100원 단위 신중 접근",
+   "group": "안전장치"
+  },
+  {
+   "label": "NEAR_FLOOR",
+   "description": "하한 110% 이내 + 하향 필요",
+   "conditions": {
+    "bid_floor_ratio_lte": 1.1,
+    "need_direction": "down"
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "하한 근접 → 어떤 상황이든 100원 단위 신중 접근",
+   "group": "안전장치"
+  },
+  {
+   "label": "OSCILLATION_3PLUS",
+   "description": "3회+ 방향 전환 (진동 수렴)",
+   "conditions": {
+    "direction_flips_gte": 3
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "반복 진동 → 100원으로 최종 수렴",
+   "group": "진동 수렴"
+  },
+  {
+   "label": "OSCILLATION_2_SENSITIVE",
+   "description": "2회 방향 전환 + 고감도 (순위 2칸+ 변동)",
+   "conditions": {
+    "direction_flips_gte": 2,
+    "rank_change_gte": 2
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "오버슈팅 반복 + 시장 민감 → 100원 미세 조정",
+   "group": "진동 수렴"
+  },
+  {
+   "label": "OSCILLATION_2",
+   "description": "2회 방향 전환",
+   "conditions": {
+    "direction_flips_gte": 2
+   },
+   "action": "adjust",
+   "increment_type": "half_of_last",
+   "minimum": "fine",
+   "note": "오버슈팅 반복 → 직전의 절반",
+   "group": "진동 수렴"
+  },
+  {
+   "label": "OVERSHOOT_UP_SENSITIVE",
+   "description": "올렸더니 내려야 함 + 순위 3칸+ 변동 (고감도 오버슈팅)",
+   "conditions": {
+    "last_direction": "up",
+    "need_direction": "down",
+    "rank_change_gte": 3
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "크게 튀었음 → 100원 미세 복구",
+   "group": "방어"
+  },
+  {
+   "label": "OVERSHOOT_UP",
+   "description": "올렸더니 내려야 함",
+   "conditions": {
+    "last_direction": "up",
+    "need_direction": "down"
+   },
+   "action": "adjust",
+   "increment_type": "half_of_last",
+   "minimum": "fine",
+   "note": "올렸더니 너무 올라감 → 절반만 내림",
+   "group": "방어"
+  },
+  {
+   "label": "OVERSHOOT_DOWN_SENSITIVE",
+   "description": "내렸더니 올려야 함 + 순위 3칸+ 변동 (고감도 오버슈팅)",
+   "conditions": {
+    "last_direction": "down",
+    "need_direction": "up",
+    "rank_change_gte": 3
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "크게 떨어졌음 → 100원 미세 복구",
+   "group": "방어"
+  },
+  {
+   "label": "OVERSHOOT_DOWN",
+   "description": "내렸더니 올려야 함",
+   "conditions": {
+    "last_direction": "down",
+    "need_direction": "up"
+   },
+   "action": "adjust",
+   "increment_type": "half_of_last",
+   "minimum": "fine",
+   "note": "내렸더니 너무 내려감 → 절반만 올림",
+   "group": "방어"
+  },
+  {
+   "label": "HIGH_SENSITIVITY_UP",
+   "description": "소폭 상향(500원 이하)에 순위 2칸+ 변동",
+   "conditions": {
+    "last_direction": "up",
+    "last_amount_lte": 500,
+    "rank_change_gte": 2
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "시장 고감도 (상향) → 100원 미세 조정",
+   "group": "강도 대응"
+  },
+  {
+   "label": "HIGH_SENSITIVITY_DOWN",
+   "description": "소폭 하향(500원 이하)에 순위 2칸+ 변동",
+   "conditions": {
+    "last_direction": "down",
+    "last_amount_lte": 500,
+    "rank_change_gte": 2
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "시장 고감도 (하향) → 100원 미세 조정",
+   "group": "강도 대응"
+  },
+  {
+   "label": "HIGH_SENSITIVITY_MEDIUM",
+   "description": "중간 조정(1000원 이하)에 순위 3칸+ 변동",
+   "conditions": {
+    "last_amount_lte": 1000,
+    "rank_change_gte": 3
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "예상보다 큰 반응 → 미세 조정으로 전환",
+   "group": "강도 대응"
+  },
+  {
+   "label": "GAP_1_FINE_TUNE",
+   "description": "1칸 차이 + 같은 방향 유지 중",
+   "conditions": {
+    "rank_gap": 1,
+    "same_direction_gte": 1
+   },
+   "action": "adjust",
+   "increment_type": "fine",
+   "note": "목표 근접 → 100원 정밀 접근",
+   "group": "미세 접근"
+  },
+  {
+   "label": "STAGNATION_4PLUS",
+   "description": "4회+ 연속 같은 방향, 순위 변동 없음",
+   "conditions": {
+    "same_direction_gte": 4,
+    "rank_change_eq": 0
+   },
+   "action": "adjust",
+   "increment_type": "4plus",
+   "note": "강한 저항 → 최대 폭",
+   "group": "정체 돌파"
+  },
+  {
+   "label": "STAGNATION_3",
+   "description": "3회 연속 같은 방향, 순위 변동 없음",
+   "conditions": {
+    "same_direction_gte": 3,
+    "rank_change_eq": 0
+   },
+   "action": "adjust",
+   "increment_type": "double_last",
+   "maximum": "4plus",
+   "note": "저항 지속 → 직전의 2배",
+   "group": "정체 돌파"
+  },
+  {
+   "label": "STAGNATION_2",
+   "description": "2회 연속 같은 방향, 순위 변동 없음",
+   "conditions": {
+    "same_direction_gte": 2,
+    "rank_change_eq": 0
+   },
+   "action": "adjust",
+   "increment_type": "add_step",
+   "step_add": "1",
+   "maximum": "4plus",
+   "note": "저항 감지 → 한 단계 상승",
+   "group": "정체 돌파"
+  },
+  {
+   "label": "GAP_4PLUS_STABLE",
+   "description": "4칸+ 차이 + 진동 없음 (안정적 빠른 접근)",
+   "conditions": {
+    "rank_gap_gte": 4,
+    "direction_flips_lte": 0
+   },
+   "action": "adjust",
+   "increment_type": "4plus",
+   "note": "먼 거리 + 방향 일관 → 빠른 접근",
+   "group": "순위 공격"
+  },
+  {
+   "label": "GAP_4PLUS_VOLATILE",
+   "description": "4칸+ 차이 + 진동 있음 (신중 접근)",
+   "conditions": {
+    "rank_gap_gte": 4
+   },
+   "action": "adjust",
+   "increment_type": "2_3",
+   "note": "먼 거리지만 진동 이력 → 중간 폭으로 신중 접근",
+   "group": "순위 공격"
+  },
+  {
+   "label": "GAP_2_3",
+   "description": "2~3칸 차이",
+   "conditions": {
+    "rank_gap_gte": 2,
+    "rank_gap_lte": 3
+   },
+   "action": "adjust",
+   "increment_type": "2_3",
+   "note": "중간 거리",
+   "group": "순위 공격"
+  },
+  {
+   "label": "GAP_1_DEFAULT",
+   "description": "1칸 차이 (이력 없음)",
+   "conditions": {
+    "rank_gap": 1
+   },
+   "action": "adjust",
+   "increment_type": "1",
+   "note": "1칸 기본 조정",
+   "group": "미세 접근"
+  },
+  {
+   "label": "FIRST_ADJUSTMENT",
+   "description": "조정 이력 없음 (첫 조정)",
+   "conditions": {
+    "no_history": true
+   },
+   "action": "adjust",
+   "increment_type": "default",
+   "note": "이력 없음 → 단계별 기본값",
+   "group": "순위 공격"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+[
+ {"name": "카드 A", "target_rank": {"PC": 3, "MO": 2}, "bid_min": {"PC": 1000, "MO": 1000}, "bid_max": {"PC": 30000, "MO": 60000},
+  "increments": {"PC": {"fine": 100, "1": 200, "2_3": 500, "4plus": 1000, "missing": 2000},
+                 "MO": {"fine": 500, "1": 1000, "2_3": 2000, "4plus": 3000, "missing": 5000}},
+  "active": ["09:30", "23:10"], "off_hours_bid": {"PC": 3000, "MO": 4000}},
+ {"name": "카드 B", "target_rank": {"PC": 5, "MO": 4}, "bid_min": {"PC": 1000, "MO": 1000}, "bid_max": {"PC": 20000, "MO": 40000}},
+ {"name": "카드 C", "target_rank": {"PC": 6, "MO": 5}, "bid_min": {"PC": 1000, "MO": 1000}, "bid_max": {"PC": 15000, "MO": 25000},
+  "mode": "exposure", "exposure_cutoff": {"PC": 6, "MO": 5}}
+]
